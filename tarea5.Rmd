@@ -1,0 +1,92 @@
+---
+title: "R Notebook - Willy Ardiano - 999017224 - Tarea 5 - Minería de datos"
+output:
+  pdf_document: default
+  html_document:
+    df_print: paged
+---
+
+Repositorio de github: https://github.com/willyrex9912/tarea-5-mineria-de-datos.git
+
+
+Instalando paquetes necesarios
+```{r}
+
+#install.packages("arules")
+#install.packages("rpart")
+#install.packages("rpart.plot")
+library(arules)
+library(rpart)
+library(rpart.plot)
+library(readxl)
+
+```
+
+Leyendo data
+```{r}
+data <- read_excel("base-de-datos-violencia-intrafamiliar-ano-2024_v3.xlsx")
+```
+
+Creando columna a predecir
+```{r}
+
+data$agresor_es_hombre = ifelse(data$AGR_SEXO==1, 1, 0)
+data$agresor_es_hombre
+
+```
+
+Dibujando arbol
+```{r}
+
+arbol <- rpart(agresor_es_hombre ~
+                 VIC_SEXO +
+                 VIC_TRABAJA +
+                 VIC_ESCOLARIDAD +
+                 VIC_EST_CIV,
+               data = data, method = "class")
+
+rpart.plot(arbol, type = 2, extra=0, under = TRUE, fallen.leaves = TRUE, box.palette = "BuGn",
+           main="Hombre o no", cex = 0.5)
+
+```
+
+Prediciendo
+```{r}
+
+agresor <- data.frame(
+  VIC_SEXO =c(2),
+  VIC_TRABAJA = c(2),
+  VIC_ESCOLARIDAD =c(26),
+  VIC_EST_CIV=c(3)
+)
+
+resultado <- predict(arbol, agresor, type ="prob")
+resultado
+
+```
+
+VARIABLE:
+En este caso se utilizó la variable "sexo del agresor" (AGR_SEXO).
+Es una variable interesante ya que nos puede decir el tipo de persona
+que agrede y cuál puede ser la ocurrencia en todos los datos.
+
+PREDICCIÓN:
+Para predecir fue necesario crear una variable que indicara si el agresor
+es hombre o no. Por eso en el código anterior se observa que se crea una nueva 
+columna llamanda "agresor_es_hombre", cuando el valor es 0 significa que no es
+hombre y cuando es 1 significa que si es hombre.
+
+El primer paso fue generar el arbol. En la imagen se puede observar que la
+variable con más trascendencia relacionada a la variable AGR_SEXO es la 
+variable VIC_EST_CIV. Esto es muy interesante porque es lógico pensar que el
+estado civil de la víctima puede influir en si recbie una agresión.
+La predicción nos arroja un resultado bastante lógico.
+Nos dice que cuando el sexo de la víctima es femenino, cuando la víctima
+no trabaja con un sueldo devengado, cuando su escolaridad es menor a educación
+básica y cuando su estado civil es unido, el agresor será hombre
+en el 87% de los casos.
+Este es un porcentage bastante alto pero lógico al pensar que la mayor parte
+de mujeres pueden recibir algún tipo de violencia de un hombre cuando
+una mujer no tiene un "estado alto" como la sociedad lo impone, lo cual
+algunas personas piensan esto como absurdo aunque gran parte de personas lo 
+piensan de esta manera.
